@@ -1,0 +1,8 @@
+{% macro photo(path,alt) %}{% if path %}<img class="photo" src="{{ path }}" alt="{{ alt }}" loading="lazy">{% else %}<div class="no-photo">Фото не додано</div>{% endif %}{% endmacro %}
+{% macro actions(kind,id,unit=None,category=None) %}{% if admin %}<div class="actions"><a class="button secondary" href="{{ url_for('edit',kind=kind,record_id=id,unit=unit,category=category) }}">Редагувати</a><a class="button danger" href="{{ url_for('delete',kind=kind,record_id=id,unit=unit) }}">Видалити</a></div>{% endif %}{% endmacro %}
+{% macro table(rows) %}
+<p class="muted">Знайдено записів: {{ rows|length }}</p>
+{% if rows %}<div class="table-wrap"><table><thead><tr><th>Фото</th><th>Номер / VIN</th><th>Модель</th><th>Частина</th><th>Стан</th><th>Місце обліку</th><th>Дії</th></tr></thead><tbody>
+{% for item in rows %}<tr><td class="thumb">{{ photo(item.photo or item.model_photo,item.model_name) }}</td><td><a href="{{ url_for('equipment',record_id=item.id) }}">{{ item.number }}</a><small>{{ item.vin }}</small></td><td>{{ item.brand }} {{ item.model_name }}</td><td>{{ item.unit_code }}</td><td>{{ item.condition }}</td><td>{{ item.location }}<small>{{ item.destination }}</small></td><td>{% if admin %}<a href="{{ url_for('edit',kind='equipment',record_id=item.id,unit=item.unit_id) }}">Редагувати</a> · <a class="text-danger" href="{{ url_for('delete',kind='equipment',record_id=item.id) }}">Видалити</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="empty">Техніки поки немає.</p>{% endif %}
+{% endmacro %}

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="uk">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ title }} · Облік Військової Техніки</title><link rel="icon" href="{{ url_for('static',filename='logo.png') }}"><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head>
+<body>
+{% if g.user %}
+<aside><a class="brand" href="{{ url_for('home') }}"><img src="{{ url_for('static',filename='logo.png') }}" alt="">Облік Військової Техніки</a>
+<nav><a href="{{ url_for('home') }}">Головна</a><a href="{{ url_for('units') }}">Військові частини</a><a href="{{ url_for('search') }}">Пошук техніки</a></nav></aside>
+<div class="workspace"><header><span>{{ g.user.name }}</span><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="secondary">Вийти</button></form></header>
+{% endif %}
+<main>{% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+{% if back %}<a class="button secondary" href="{{ back }}">Назад</a>{% endif %}
+<h1>{{ title }}</h1>{% block content %}{% endblock %}</main>
+{% if g.user %}</div>{% endif %}
+</body></html>
