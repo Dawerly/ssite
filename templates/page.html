@@ -1,29 +1,242 @@
-{% extends 'base.html' %}{% from 'macros.html' import photo,actions,table with context %}
+{% extends 'base.html' %}
+{% from 'macros.html' import photo, actions, table with context %}
+
 {% block content %}
-{% if page=='home' %}
-<p class="muted">Наявність, технічний стан та облікові картки техніки.</p>
-<div class="actions">{% if admin %}<a class="button" href="{{ url_for('edit',kind='unit') }}">Додати частину</a>{% endif %}<a class="button secondary" href="{{ url_for('search') }}">Знайти техніку</a></div>
-<div class="grid">{% for category in categories %}<article class="card">{{ photo(url_for('static',filename='categories/'+photos[loop.index0]),category.name) }}<div class="card-body"><h2>{{ category.name }}</h2><p>{{ category.total }} од. · {{ category.models }} моделей</p><a class="button secondary" href="{{ url_for('units',category=category.id) }}">Переглянути</a></div></article>{% endfor %}</div>
-{% elif page=='units' %}
-{% if admin %}<a class="button" href="{{ url_for('edit',kind='unit',category=category) }}">Додати частину</a>{% endif %}
-<div class="grid">{% for item in units %}<article class="card card-body"><h2>{{ item.code }}</h2><p>{{ item.city }}, {{ item.address }}</p><p>Техніка: {{ item.total }} од.</p><a class="button" href="{{ url_for('unit',record_id=item.id,category=category) }}">Перевірити облік</a>{{ actions('unit',item.id,category=category) }}</article>{% else %}<p class="empty">Частин поки немає. Додайте першу частину.</p>{% endfor %}</div>
-{% elif page=='unit' %}
-<p>{{ record.city }}, {{ record.address }}</p><p class="muted">{{ record.description }}</p>
-{{ actions('unit',record.id,category=category) }}
-{% if admin %}<div class="actions"><a class="button" href="{{ url_for('edit',kind='model',unit=record.id,category=category) }}">Додати модель</a><a class="button secondary" href="{{ url_for('edit',kind='equipment',unit=record.id,category=category) }}">Додати техніку</a></div>{% endif %}
-<h2>Моделі техніки · {{ models|length }}</h2>
-<div class="grid">{% for item in models %}<article class="card">{{ photo(item.photo,item.brand+' '+item.name) }}<div class="card-body"><small>{{ item.type }}</small><h2>{{ item.brand }} {{ item.name }}</h2><p>{{ item.total }} од.</p><a class="button secondary" href="{{ url_for('model',unit_id=record.id,record_id=item.id) }}">Переглянути</a></div></article>{% else %}<p class="empty">Моделей поки немає. Додайте модель, а потім одиницю техніки.</p>{% endfor %}</div>
-{% elif page=='model' %}
-<p>Військова частина {{ part.code }} · {{ record.type }}</p>{{ actions('model',record.id,unit=part.id,category=record.category_id) }}
-<div class="hero">{{ photo(record.photo,title) }}<div><p>{{ record.description }}</p><p>Усього у частині: <strong>{{ rows|length }}</strong></p>{% if admin %}<a class="button" href="{{ url_for('edit',kind='equipment',unit=part.id,category=record.category_id,model=record.id) }}">Додати одиницю</a>{% endif %}</div></div>{{ table(rows) }}
-{% elif page=='equipment' %}
-{{ actions('equipment',record.id,unit=part.id,category=vehicle.category_id) }}
-<div class="hero">{{ photo(record.photo or vehicle.photo,vehicle.brand+' '+vehicle.name) }}<div><h2>{{ vehicle.brand }} {{ vehicle.name }}</h2><p>{{ vehicle.description }}</p><p>{{ record.condition }} · {{ record.location }}</p></div></div>
-<dl class="panel">{% for key in ['number','vin','year','mileage','condition','location','destination'] %}<div><dt>{{ labels[key] }}</dt><dd>{{ record[key] if record[key] is not none and record[key] != '' else 'Не вказано' }}</dd></div>{% endfor %}<div><dt>Військова частина</dt><dd>{{ part.code }}</dd></div></dl>
-<h2>Примітки</h2><p>{{ record.notes or 'Примітки відсутні.' }}</p><h2>Історія обліку</h2>
-{% for item in history %}<div class="panel"><small>{{ item.created_at }} UTC · {{ item.name or 'Користувач' }}</small><p>{{ item.details }}</p></div>{% else %}<p>Історія порожня.</p>{% endfor %}
-{% elif page=='search' %}
-<form class="filters" method="get"><label>Номер, VIN, модель або частина<input name="q" value="{{ request.args.get('q','') }}"></label><label>Частина<select name="unit"><option value="">Усі частини</option>{% for item in units %}<option value="{{ item.id }}" {% if request.args.get('unit')==item.id|string %}selected{% endif %}>{{ item.code }}</option>{% endfor %}</select></label>
-{% for key,name,options in [('condition','Стан',conditions),('location','Місце обліку',locations)] %}<label>{{ name }}<select name="{{ key }}"><option value="">Усі</option>{% for value in options %}<option {% if request.args.get(key)==value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>{% endfor %}<button>Знайти</button><a href="{{ url_for('search') }}">Скинути</a></form>{{ table(rows) }}
-{% endif %}
+    {% if page == 'home' %}
+        <p class="muted">
+            Наявність, технічний стан та облікові картки техніки.
+        </p>
+
+        <div class="actions">
+            {% if admin %}
+                <a class="button" href="{{ url_for('edit', kind='unit') }}">
+                    Додати частину
+                </a>
+            {% endif %}
+
+            <a class="button secondary" href="{{ url_for('search') }}">
+                Знайти техніку
+            </a>
+        </div>
+
+        <div class="grid">
+            {% for category in categories %}
+                <article class="card">
+                    {{ photo(url_for('static', filename='categories/' + photos[loop.index0]), category.name) }}
+
+                    <div class="card-body">
+                        <h2>{{ category.name }}</h2>
+                        <p>{{ category.total }} од. · {{ category.models }} моделей</p>
+
+                        <a
+                            class="button secondary"
+                            href="{{ url_for('units', category=category.id) }}"
+                        >
+                            Переглянути
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+    {% elif page == 'units' %}
+        {% if admin %}
+            <a
+                class="button"
+                href="{{ url_for('edit', kind='unit', category=category) }}"
+            >
+                Додати частину
+            </a>
+        {% endif %}
+
+        <div class="grid">
+            {% for item in units %}
+                <article class="card card-body">
+                    <h2>{{ item.code }}</h2>
+                    <p>{{ item.city }}, {{ item.address }}</p>
+                    <p>Техніка: {{ item.total }} од.</p>
+
+                    <a
+                        class="button"
+                        href="{{ url_for('unit', record_id=item.id, category=category) }}"
+                    >
+                        Перевірити облік
+                    </a>
+
+                    {{ actions('unit', item.id, category=category) }}
+                </article>
+            {% else %}
+                <p class="empty">
+                    Частин поки немає. Додайте першу частину.
+                </p>
+            {% endfor %}
+        </div>
+
+    {% elif page == 'unit' %}
+        <p>{{ record.city }}, {{ record.address }}</p>
+        <p class="muted">{{ record.description }}</p>
+
+        {{ actions('unit', record.id, category=category) }}
+
+        {% if admin %}
+            <div class="actions">
+                <a
+                    class="button"
+                    href="{{ url_for('edit', kind='model', unit=record.id, category=category) }}"
+                >
+                    Додати модель
+                </a>
+
+                <a
+                    class="button secondary"
+                    href="{{ url_for('edit', kind='equipment', unit=record.id, category=category) }}"
+                >
+                    Додати техніку
+                </a>
+            </div>
+        {% endif %}
+
+        <h2>Моделі техніки · {{ models | length }}</h2>
+
+        <div class="grid">
+            {% for item in models %}
+                <article class="card">
+                    {{ photo(item.photo, item.brand + ' ' + item.name) }}
+
+                    <div class="card-body">
+                        <small>{{ item.type }}</small>
+                        <h2>{{ item.brand }} {{ item.name }}</h2>
+                        <p>{{ item.total }} од.</p>
+
+                        <a
+                            class="button secondary"
+                            href="{{ url_for('model', unit_id=record.id, record_id=item.id) }}"
+                        >
+                            Переглянути
+                        </a>
+                    </div>
+                </article>
+            {% else %}
+                <p class="empty">
+                    Моделей поки немає. Додайте модель, а потім одиницю техніки.
+                </p>
+            {% endfor %}
+        </div>
+
+    {% elif page == 'model' %}
+        <p>Військова частина {{ part.code }} · {{ record.type }}</p>
+
+        {{ actions('model', record.id, unit=part.id, category=record.category_id) }}
+
+        <div class="hero">
+            {{ photo(record.photo, title) }}
+
+            <div>
+                <p>{{ record.description }}</p>
+                <p>Усього у частині: <strong>{{ rows | length }}</strong></p>
+
+                {% if admin %}
+                    <a
+                        class="button"
+                        href="{{ url_for('edit', kind='equipment', unit=part.id, category=record.category_id, model=record.id) }}"
+                    >
+                        Додати одиницю
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {{ table(rows) }}
+
+    {% elif page == 'equipment' %}
+        {{ actions('equipment', record.id, unit=part.id, category=vehicle.category_id) }}
+
+        <div class="hero">
+            {{ photo(record.photo or vehicle.photo, vehicle.brand + ' ' + vehicle.name) }}
+
+            <div>
+                <h2>{{ vehicle.brand }} {{ vehicle.name }}</h2>
+                <p>{{ vehicle.description }}</p>
+                <p>{{ record.condition }} · {{ record.location }}</p>
+            </div>
+        </div>
+
+        <dl class="panel">
+            {% for key in ['number', 'vin', 'year', 'mileage', 'condition', 'location', 'destination'] %}
+                <div>
+                    <dt>{{ labels[key] }}</dt>
+                    <dd>
+                        {{ record[key] if record[key] is not none and record[key] != '' else 'Не вказано' }}
+                    </dd>
+                </div>
+            {% endfor %}
+
+            <div>
+                <dt>Військова частина</dt>
+                <dd>{{ part.code }}</dd>
+            </div>
+        </dl>
+
+        <h2>Примітки</h2>
+        <p>{{ record.notes or 'Примітки відсутні.' }}</p>
+
+        <h2>Історія обліку</h2>
+
+        {% for item in history %}
+            <div class="panel">
+                <small>
+                    {{ item.created_at }} UTC · {{ item.name or 'Користувач' }}
+                </small>
+                <p>{{ item.details }}</p>
+            </div>
+        {% else %}
+            <p>Історія порожня.</p>
+        {% endfor %}
+
+    {% elif page == 'search' %}
+        <form class="filters" method="get">
+            <label>
+                Номер, VIN, модель або частина
+                <input name="q" value="{{ request.args.get('q', '') }}">
+            </label>
+
+            <label>
+                Частина
+                <select name="unit">
+                    <option value="">Усі частини</option>
+
+                    {% for item in units %}
+                        <option
+                            value="{{ item.id }}"
+                            {% if request.args.get('unit') == item.id | string %}selected{% endif %}
+                        >
+                            {{ item.code }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            {% for key, name, options in [('condition', 'Стан', conditions), ('location', 'Місце обліку', locations)] %}
+                <label>
+                    {{ name }}
+                    <select name="{{ key }}">
+                        <option value="">Усі</option>
+
+                        {% for value in options %}
+                            <option
+                                {% if request.args.get(key) == value %}selected{% endif %}
+                            >
+                                {{ value }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+            {% endfor %}
+
+            <button>Знайти</button>
+            <a href="{{ url_for('search') }}">Скинути</a>
+        </form>
+
+        {{ table(rows) }}
+    {% endif %}
 {% endblock %}

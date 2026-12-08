@@ -1,10 +1,73 @@
-{% extends 'base.html' %}{% block content %}
-{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-<form method="post" enctype="multipart/form-data" class="panel form-grid"><input type="hidden" name="csrf" value="{{ session.csrf }}">
-{% for key in fields %}<label class="{% if key in ['description','notes'] %}wide{% endif %}">{{ labels[key] }}{% if key not in ['description','notes','destination'] %} *{% endif %}
-{% if key in choices %}<select name="{{ key }}" required>{% if not choices[key] %}<option value="">Спочатку додайте відповідний запис</option>{% endif %}{% for value,text in choices[key] %}<option value="{{ value }}" {% if values.get(key)|string==value|string %}selected{% endif %}>{{ text }}</option>{% endfor %}</select>
-{% elif key in ['description','notes'] %}<textarea name="{{ key }}" maxlength="3000">{{ values.get(key,'') }}</textarea>
-{% else %}<input name="{{ key }}" value="{{ values.get(key,'') }}" {% if key in ['year','mileage'] %}type="number" min="{{ 1900 if key=='year' else 0 }}" max="{{ 2100 if key=='year' else 2147483647 }}" step="1"{% else %}type="text" maxlength="200"{% endif %} {% if key=='code' %}pattern="[АAаa][0-9]{5}" maxlength="6"{% endif %} {% if key!='destination' %}required{% endif %}>{% endif %}</label>{% endfor %}
-{% if kind in ['model','equipment'] %}<label class="wide">Фото (необов’язково)<input type="file" name="photo" accept="image/png,image/jpeg"><small>PNG або JPEG до 2 МБ. Без нового файлу поточне фото зберігається.</small></label>{% endif %}
-<div class="actions wide"><button>Зберегти</button><a class="button secondary" href="{{ back }}">Скасувати</a></div></form>
+{% extends 'base.html' %}
+
+{% block content %}
+    {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="panel form-grid">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+
+        {% for key in fields %}
+            <label class="{% if key in ['description', 'notes'] %}wide{% endif %}">
+                {{ labels[key] }}
+                {% if key not in ['description', 'notes', 'destination'] %} *{% endif %}
+
+                {% if key in choices %}
+                    <select name="{{ key }}" required>
+                        {% if not choices[key] %}
+                            <option value="">
+                                Спочатку додайте відповідний запис
+                            </option>
+                        {% endif %}
+
+                        {% for value, text in choices[key] %}
+                            <option
+                                value="{{ value }}"
+                                {% if values.get(key) | string == value | string %}selected{% endif %}
+                            >
+                                {{ text }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                {% elif key in ['description', 'notes'] %}
+                    <textarea name="{{ key }}" maxlength="3000">{{ values.get(key, '') }}</textarea>
+                {% else %}
+                    <input
+                        name="{{ key }}"
+                        value="{{ values.get(key, '') }}"
+                        {% if key in ['year', 'mileage'] %}
+                            type="number"
+                            min="{{ 1900 if key == 'year' else 0 }}"
+                            max="{{ 2100 if key == 'year' else 2147483647 }}"
+                            step="1"
+                        {% else %}
+                            type="text"
+                            maxlength="200"
+                        {% endif %}
+                        {% if key == 'code' %}
+                            pattern="[АAаa][0-9]{5}"
+                            maxlength="6"
+                        {% endif %}
+                        {% if key != 'destination' %}required{% endif %}
+                    >
+                {% endif %}
+            </label>
+        {% endfor %}
+
+        {% if kind in ['model', 'equipment'] %}
+            <label class="wide">
+                Фото (необов’язково)
+                <input type="file" name="photo" accept="image/png,image/jpeg">
+                <small>
+                    PNG або JPEG до 2 МБ. Без нового файлу поточне фото зберігається.
+                </small>
+            </label>
+        {% endif %}
+
+        <div class="actions wide">
+            <button>Зберегти</button>
+            <a class="button secondary" href="{{ back }}">Скасувати</a>
+        </div>
+    </form>
 {% endblock %}

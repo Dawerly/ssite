@@ -1,3 +1,33 @@
-{% extends 'base.html' %}{% block content %}<div class="panel">
-{% if kind=='unit' %}<p>Буде видалено частину, {{ count }} од. її техніки, історію та власні моделі. Спільні моделі інших частин збережуться.</p>{% elif kind=='model' %}<p>Буде видалено модель {{ 'із вибраної частини' if request.args.get('unit') else 'з усіх частин' }}, {{ count }} од. техніки та їхню історію. {% if request.args.get('unit') %}Дані інших частин збережуться.{% endif %}</p>{% else %}<p>Буде видалено одиницю техніки та всю історію її обліку.</p>{% endif %}
-<p>Цю дію неможливо скасувати.</p><form method="post" class="actions"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="danger">Так, видалити</button><a class="button secondary" href="{{ back }}">Скасувати</a></form></div>{% endblock %}
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="panel">
+        {% if kind == 'unit' %}
+            <p>
+                Буде видалено частину, {{ count }} од. її техніки, історію та власні
+                моделі. Спільні моделі інших частин збережуться.
+            </p>
+        {% elif kind == 'model' %}
+            <p>
+                Буде видалено модель
+                {{ 'із вибраної частини' if request.args.get('unit') else 'з усіх частин' }},
+                {{ count }} од. техніки та їхню історію.
+
+                {% if request.args.get('unit') %}
+                    Дані інших частин збережуться.
+                {% endif %}
+            </p>
+        {% else %}
+            <p>Буде видалено одиницю техніки та всю історію її обліку.</p>
+        {% endif %}
+
+        <p>Цю дію неможливо скасувати.</p>
+
+        <form method="post" class="actions">
+            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+
+            <button class="danger">Так, видалити</button>
+            <a class="button secondary" href="{{ back }}">Скасувати</a>
+        </form>
+    </div>
+{% endblock %}
